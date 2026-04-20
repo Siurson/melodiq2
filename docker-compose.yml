@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: musicdl-backend
+    restart: unless-stopped
+    environment:
+      - MUSIC_DIR=/music
+      - CACHE_DIR=/tmp/musicdl_cache
+    volumes:
+      - ${MUSIC_PATH:-./music}:/music          # <-- ustaw na folder Navidrome
+      - musicdl_cache:/tmp/musicdl_cache
+    ports:
+      - "8001:8001"
+    networks:
+      - musicdl
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_URL=${VITE_API_URL:-http://localhost:8001}
+    container_name: musicdl-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    networks:
+      - musicdl
+
+volumes:
+  musicdl_cache:
+
+networks:
+  musicdl:
+    driver: bridge
